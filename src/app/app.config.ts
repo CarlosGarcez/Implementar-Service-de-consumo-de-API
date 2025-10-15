@@ -1,12 +1,18 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http'; // <-- ADICIONADO: Necessário para serviços HTTP
 
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideBrowserGlobalErrorListeners(),
+    // Não precisamos de provideBrowserGlobalErrorListeners nem provideZoneChangeDetection por padrão
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes)
+
+    // Configura o roteamento da aplicação
+    provideRouter(routes),
+
+    // Configura o serviço HTTP para toda a aplicação (essencial para o ProdutoService)
+    provideHttpClient() // <-- ESSENCIAL
   ]
 };

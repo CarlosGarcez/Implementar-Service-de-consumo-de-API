@@ -1,0 +1,58 @@
+<div class="container mt-4">
+    <h2>{{ produto.id ? 'Editar Produto' : 'Cadastrar Produto' }}</h2>
+
+    <form (ngSubmit)="salvarProduto()">
+
+        <div class="mb-3">
+            <label for="nomeProduto" class="form-label">Nome do Produto</label>
+            <input
+                type="text"
+                class="form-control"
+                id="nomeProduto"
+                [(ngModel)]="produto.produto"
+                name="produto"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="descricaoProduto" class="form-label">Descrição</label>
+            <textarea
+                class="form-control"
+                id="descricaoProduto"
+                [(ngModel)]="produto.descricao"
+                name="descricao"
+                required
+            ></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label for="fotoProduto" class="form-label">Foto (Nome do Arquivo)</label>
+            <input
+                type="text"
+                class="form-control"
+                id="fotoProduto"
+                [(ngModel)]="produto.foto"
+                name="foto"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="precoProduto" class="form-label">Preço</label>
+            <input
+                type="number"
+                class="form-control"
+                id="precoProduto"
+                [(ngModel)]="produto.preco"
+                name="preco"
+                required
+            >
+        </div>
+
+        <button type="submit" class="btn btn-success me-2">
+            {{ produto.id ? 'Atualizar' : 'Cadastrar' }}
+        </button>
+        <a routerLink="/painel-principal" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

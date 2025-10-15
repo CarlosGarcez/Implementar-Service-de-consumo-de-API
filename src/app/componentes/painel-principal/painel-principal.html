@@ -1,0 +1,231 @@
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterOutlet } from '@angular/router';
+
+// =================================================================
+// Interface para Tipagem
+// =================================================================
+interface Produto {
+  id: number;
+  nome: string;
+  descricao: string;
+  preco: number;
+  fotoUrl: string;
+}
+
+// =================================================================
+// 1. Componente Standalone: RodapeComponent
+// =================================================================
+@Component({
+  selector: 'app-rodape',
+  standalone: true,
+  template: `
+    <footer class="bg-gray-800 text-white p-4 text-center mt-auto shadow-inner">
+      <div class="max-w-6xl mx-auto">
+        <p class="text-sm">
+          &copy; {{ currentYear() }} {{ nomeLoja() }}. Todos os direitos reservados.
+        </p>
+        <p class="text-xs text-gray-400 mt-1">Desenvolvido com Angular Standalone.</p>
+      </div>
+    </footer>
+  `,
+  styles: [``],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RodapeComponent {
+  currentYear = signal(new Date().getFullYear());
+  nomeLoja = signal('Loja de Jogos');
+}
+
+// =================================================================
+// 2. Componente Standalone: MenuComponent
+// =================================================================
+@Component({
+  selector: 'app-menu',
+  standalone: true,
+  template: `
+    <nav class="bg-indigo-600 p-4 shadow-lg sticky top-0 z-10">
+      <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-white tracking-wider cursor-pointer">
+          {{ nomeLoja() }}
+        </h1>
+        <div class="flex space-x-4">
+          <a href="#" class="text-white hover:text-indigo-200 transition duration-150 p-2 rounded-md">Home</a>
+          <a href="#" class="text-white hover:text-indigo-200 transition duration-150 p-2 rounded-md">Produtos</a>
+          <a href="#" class="text-white hover:bg-indigo-700 bg-indigo-700 transition duration-150 p-2 rounded-md font-medium">Conta</a>
+        </div>
+      </div>
+    </nav>
+  `,
+  styles: [``],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MenuComponent {
+  nomeLoja = signal('Loja de Jogos');
+}
+
+// =================================================================
+// 3. Componente Standalone: ProdutosComponent (Novo)
+// =================================================================
+@Component({
+  selector: 'app-produtos',
+  // standalone: true, <--- LINHA DUPLICADA REMOVIDA AQUI
+  template: `
+    <div class="p-4 md:p-6 bg-white rounded-xl shadow-lg border border-gray-200">
+      <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-3">Lista de Produtos</h2>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-indigo-600 text-white">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider rounded-tl-lg">ID</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Imagem</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Produto</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Descrição</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Preço</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider rounded-tr-lg">Ações</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            @for (produto of produtos(); track produto.id) {
+              <tr class="hover:bg-indigo-50 transition duration-150">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ produto.id }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <!-- Imagem Placeholder (substituindo o caminho 'assets/imagens/') -->
+                  <img [src]="produto.fotoUrl" [alt]="produto.nome" class="w-16 h-16 object-cover rounded-md shadow-sm border" />
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ produto.nome }}</td>
+                <!-- Truncate para descrições longas -->
+                <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">{{ produto.descricao }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">
+                  <!-- Pipe de moeda e localização em português -->
+                  R$ {{ produto.preco | number:'1.2-2':'pt' }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                  <button
+                    (click)="editarProduto(produto.id)"
+                    class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-1 px-3 rounded text-xs transition duration-150 shadow-md">
+                    Editar
+                  </button>
+                  <button
+                    (click)="excluirProduto(produto.id)"
+                    class="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-3 rounded text-xs transition duration-150 shadow-md">
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            }
+            @empty {
+                <tr>
+                    <td colspan="6" class="p-6 text-center text-gray-500">Nenhum produto cadastrado.</td>
+                </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `,
+  styles: [``],
+  standalone: true,
+  imports: [CommonModule], // Necessário para o pipe 'number' e bloco @for
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProdutosComponent {
+  // Dados mockados usando Signals
+  produtos = signal<Produto[]>([
+    {
+      id: 1,
+      nome: 'Cyberpunk 2077',
+      descricao: 'Jogo de RPG de ação ambientado em um mundo aberto futurista. Versão Ultimate com expansão Phantom Liberty.',
+      preco: 250.99,
+      fotoUrl: 'https://placehold.co/64x64/2d3748/ffffff?text=CP77',
+    },
+    {
+      id: 2,
+      nome: 'Elden Ring',
+      descricao: 'RPG de fantasia épica com combate desafiador e um vasto mundo a explorar, criado por Hidetaka Miyazaki.',
+      preco: 199.90,
+      fotoUrl: 'https://placehold.co/64x64/4a5568/ffffff?text=ER',
+    },
+    {
+      id: 3,
+      nome: 'The Witcher 3: Wild Hunt',
+      descricao: 'O caçador de monstros Geralt de Rivia embarca em uma jornada épica para encontrar Ciri.',
+      preco: 89.90,
+      fotoUrl: 'https://placehold.co/64x64/1a202c/ffffff?text=TW3',
+    },
+  ]);
+
+  editarProduto(id: number) {
+    console.log('Editar produto ID:', id);
+    // Adicionar lógica de navegação/modal aqui
+  }
+
+  excluirProduto(id: number) {
+    // Lógica para remover um produto da lista usando signals.update
+    this.produtos.update(currentProdutos =>
+      currentProdutos.filter(p => p.id !== id)
+    );
+    console.log('Produto ID excluído:', id);
+  }
+}
+
+
+// =================================================================
+// 4. Componente Raiz (AppComponent)
+// =================================================================
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  // Template e Estilos inline substituindo templateUrl e styleUrl
+  template: `
+    <!-- Layout principal: Menu, Conteúdo e Rodapé -->
+    <div class="min-h-screen flex flex-col bg-gray-50">
+      <!-- Menu -->
+      <app-menu />
+
+      <!-- Conteúdo Principal/RouterOutlet -->
+      <main class="flex-grow p-4 md:p-8 max-w-6xl w-full mx-auto">
+        <h2 class="text-4xl font-extrabold text-gray-800 mb-6 border-b pb-2">
+          {{ title() }}
+        </h2>
+
+        <!-- INTEGRAÇÃO: O novo componente de produtos foi adicionado aqui -->
+        <app-produtos />
+
+        <section class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-lg shadow-sm border border-l-4 border-indigo-500">
+            <h3 class="text-lg font-semibold text-indigo-700">Performance</h3>
+            <p class="text-gray-500 text-sm">Componentes standalone e ChangeDetectionStrategy.OnPush.</p>
+          </div>
+          <div class="bg-white p-5 rounded-lg shadow-sm border border-l-4 border-indigo-500">
+            <h3 class="text-lg font-semibold text-indigo-700">Reutilização</h3>
+            <p class="text-gray-500 text-sm">Menu e Rodapé isolados, prontos para qualquer página.</p>
+          </div>
+          <div class="bg-white p-5 rounded-lg shadow-sm border border-l-4 border-indigo-500">
+            <h3 class="text-lg font-semibold text-indigo-700">Modernidade</h3>
+            <p class="text-gray-500 text-sm">Uso da sintaxe mais recente do Angular e Tailwind CSS.</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Rodapé -->
+      <app-rodape />
+    </div>
+  `, // <--- Fim do template corrigido
+  styles: [
+    // Usando styles: [] inline, conforme a regra de arquivo único
+  ],
+  // Importa todas as dependências standalone, incluindo o novo componente
+  imports: [
+    CommonModule,
+    RouterOutlet,
+    MenuComponent,
+    RodapeComponent,
+    ProdutosComponent
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+}) // <--- Fim do decorator corrigido
+export class App {
+  title = signal('Página Inicial da Loja de Jogos');
+} // <--- Fim da classe corrigido
